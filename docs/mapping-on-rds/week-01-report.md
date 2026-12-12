@@ -66,7 +66,7 @@ VPC và bốn subnet đã được xác minh trên Learner Lab tại `us-east-1`
 
 ### Tài nguyên đã tạo trên Learner Lab
 
-Bộ minh chứng nộp riêng gồm năm ảnh AWS CloudShell. Các mã ảnh dưới đây dùng để tra cứu trong bộ nộp. Ảnh ghi lại kết quả kiểm tra ngày 11/12/2026, từ 10:32:01 đến 10:44:46 giờ Việt Nam. Mỗi ảnh hiển thị Account ID, Region `us-east-1` và thời điểm kiểm tra. Ảnh 02 ghi lại route table trước khi tạo Gateway Endpoint. Ảnh 04 xác nhận route S3 sau khi gắn endpoint vào route table ứng dụng.
+Năm ảnh đầu trong bộ minh chứng nộp riêng ghi lại kết quả kiểm tra ngày 11/12/2026, từ 10:32:01 đến 10:44:46 giờ Việt Nam. Mỗi ảnh hiển thị Account ID, Region `us-east-1` và thời điểm kiểm tra. Ảnh 02 ghi lại route table trước khi tạo Gateway Endpoint. Ảnh 04 xác nhận route S3 sau khi gắn endpoint vào route table ứng dụng.
 
 - VPC `mappingonrds-vpc` dùng CIDR `10.20.0.0/16`, bật DNS resolution và DNS hostnames. Bốn subnet `app-a`, `app-b`, `db-a`, `db-b` nằm ở hai AZ và tắt tự cấp IPv4 public. Ảnh 01 (VPC và subnet)
 - Route table `mappingonrds-app-rt` dùng chung cho `app-a` và `app-b`. Route đến prefix list S3 do AWS quản lý trỏ tới Gateway Endpoint `mappingonrds-s3-gateway`, trạng thái `available`. Bảng `mappingonrds-db-rt` chỉ có route nội bộ VPC. Policy của endpoint cho phép liệt kê và đọc các object trong `prepared/` của bucket dự án, theo quyền IAM của bên gọi. Ảnh 04 (endpoint và liên kết route table)
@@ -88,8 +88,11 @@ Mẫu gồm 30 điểm có tên và có thẻ `highway=bus_stop` trong vùng tru
 | Hạng mục | Kết quả |
 |---|---|
 | Template CloudFormation | `cfn-lint` 1.63.0 đạt cho `us-east-1` và `us-west-2`. |
-| Tải mẫu OSM | Chạy `osm_sample.py fetch` với Overpass thật. JSON nguồn và GeoJSON đều có 30 điểm. Snapshot OSM lúc `2026-12-12T04:26:35Z`. |
-| Triển khai stack, kiểm tra tài nguyên EC2 và upload S3 | Chờ phiên Learner Lab có thông tin xác thực. Bước kiểm thử này sẽ xác minh cấu hình qua API AWS và tải lại hai object để đối chiếu từng byte. |
+| Triển khai bằng CloudFormation | Chạy script tại commit `5975e85` trên Learner Lab `us-east-1`. Stack thử nghiệm `mapping-on-rds-week-01-pr25` đạt `CREATE_COMPLETE`. Lần triển khai lại báo không có thay đổi và trả mã `0`. |
+| Kiểm tra tài nguyên AWS | AWS API xác nhận VPC bật DNS, 4 subnet private trên 2 AZ và 2 route table. Gateway Endpoint S3 hoạt động trên route table ứng dụng. Security group DB chỉ nhận TCP `5432` từ nhóm Lambda. Bucket bật Block Public Access, BucketOwnerEnforced và SSE-S3 (`AES256`). |
+| Tải mẫu OSM và upload S3 | Chạy `fetch` trong CloudShell. JSON nguồn và GeoJSON đều có 30 điểm, snapshot `2026-12-12T04:56:19Z`. Hai lượt chạy `upload` đều tải lại được hai object và xác nhận từng byte khớp với tệp cục bộ. |
+
+Minh chứng ghi nhận lúc 11:58:35 giờ Việt Nam. Upload chạy từ CloudShell. Kiểm thử Lambda đọc S3 qua endpoint thuộc bước tích hợp tuần 2. Ảnh 06 trong bộ minh chứng nộp riêng.
 
 ### Khai báo hỗ trợ AI theo Phụ lục B
 
