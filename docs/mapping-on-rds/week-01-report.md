@@ -83,6 +83,14 @@ Mẫu gồm 30 điểm có tên và có thẻ `highway=bus_stop` trong vùng tru
 - Bản chuẩn bị cho import dùng khóa object `prepared/bus-stops-hcm-sample.geojson`. Mỗi điểm giữ ID node OSM, tên trạm và tọa độ theo thứ tự kinh độ, vĩ độ.
 - Đã tải lại cả hai object từ CloudShell và đối chiếu trùng khớp từng byte với tệp trước khi tải lên. Bản GeoJSON tải lại có đủ 30 điểm. Kiểm thử Lambda import đọc S3 qua endpoint thuộc tuần 2. Ảnh 05 (đối chiếu hai object S3)
 
+### Kiểm thử script ngày 12/12/2026
+
+| Hạng mục | Kết quả |
+|---|---|
+| Template CloudFormation | `cfn-lint` 1.63.0 đạt cho `us-east-1` và `us-west-2`. |
+| Tải mẫu OSM | Chạy `osm_sample.py fetch` với Overpass thật. JSON nguồn và GeoJSON đều có 30 điểm. Snapshot OSM lúc `2026-12-12T04:26:35Z`. |
+| Triển khai stack, kiểm tra tài nguyên EC2 và upload S3 | Chờ phiên Learner Lab có thông tin xác thực. Bước kiểm thử này sẽ xác minh cấu hình qua API AWS và tải lại hai object để đối chiếu từng byte. |
+
 ### Khai báo hỗ trợ AI theo Phụ lục B
 
 | Phần công việc | Công cụ | Nội dung yêu cầu hỗ trợ | Kiểm tra đã thực hiện |
