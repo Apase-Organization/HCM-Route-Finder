@@ -1,0 +1,149 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Mapping on RDS Week 1 network and private OSM storage
+
+Resources:
+  ProjectVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: mappingonrds-vpc}]
+
+  AppSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProjectVpc
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.20.10.0/24
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: app-a}]
+  AppSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProjectVpc
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.20.20.0/24
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: app-b}]
+  DbSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProjectVpc
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.20.110.0/24
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: db-a}]
+  DbSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProjectVpc
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.20.120.0/24
+      MapPublicIpOnLaunch: false
+      Tags: [{Key: Name, Value: db-b}]
+
+  AppRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref ProjectVpc
+      Tags: [{Key: Name, Value: mappingonrds-app-rt}]
+  DbRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref ProjectVpc
+      Tags: [{Key: Name, Value: mappingonrds-db-rt}]
+  AppRouteAssociationA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref AppRouteTable
+      SubnetId: !Ref AppSubnetA
+  AppRouteAssociationB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref AppRouteTable
+      SubnetId: !Ref AppSubnetB
+  DbRouteAssociationA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref DbRouteTable
+      SubnetId: !Ref DbSubnetA
+  DbRouteAssociationB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref DbRouteTable
+      SubnetId: !Ref DbSubnetB
+
+  LambdaSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref ProjectVpc
+      GroupName: mappingonrds-lambda
+      GroupDescription: Private Lambda network interfaces
+      Tags: [{Key: Name, Value: sg-lambda}]
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      VpcId: !Ref ProjectVpc
+      GroupName: mappingonrds-db
+      GroupDescription: PostgreSQL from the Lambda security group
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !GetAtt LambdaSecurityGroup.GroupId
+      Tags: [{Key: Name, Value: sg-db}]
+
+  SampleBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  S3GatewayEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref ProjectVpc
+      VpcEndpointType: Gateway
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
+      RouteTableIds: [!Ref AppRouteTable]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ListPreparedPrefix
+            Effect: Allow
+            Principal: '*'
+            Action: s3:ListBucket
+            Resource: !GetAtt SampleBucket.Arn
+            Condition:
+              StringLike:
+                s3:prefix: 'prepared/*'
+          - Sid: ReadPreparedObjects
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource: !Sub '${SampleBucket.Arn}/prepared/*'
+      Tags: [{Key: Name, Value: mappingonrds-s3-gateway}]
+
+Outputs:
+  VpcId: {Value: !Ref ProjectVpc}
+  AppSubnets: {Value: !Join [',', [!Ref AppSubnetA, !Ref AppSubnetB]]}
+  DbSubnets: {Value: !Join [',', [!Ref DbSubnetA, !Ref DbSubnetB]]}
+  AppRouteTableId: {Value: !Ref AppRouteTable}
+  DbRouteTableId: {Value: !Ref DbRouteTable}
+  LambdaSecurityGroupId: {Value: !GetAtt LambdaSecurityGroup.GroupId}
+  DbSecurityGroupId: {Value: !GetAtt DbSecurityGroup.GroupId}
+  SampleBucketName: {Value: !Ref SampleBucket}
+  S3GatewayEndpointId: {Value: !Ref S3GatewayEndpoint}

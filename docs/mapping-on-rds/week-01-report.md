@@ -14,6 +14,8 @@ Phase 1 tập trung vào **trạm xe buýt tại TP.HCM** từ OpenStreetMap. Ng
 ## 2. Kiến trúc mục tiêu
 [Sơ đồ kiến trúc v1 và cấu hình dự kiến theo dịch vụ](./mapping-on-rds-architecture.html).
 
+Mã tái lập hạ tầng và nạp mẫu OSM được lưu cùng báo cáo. [Hướng dẫn chạy script tuần 1](./scripts/README.md)
+
 Một số lưu ý:
 - Không yêu cầu đăng nhập ở bản demo
 - Cấu hình CORS trên API Gateway cho đúng origin local của frontend, ví dụ `http://localhost:3000`. Cho phép `GET`, `POST` và header `Content-Type` để gửi polygon dưới dạng JSON.
