@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapping on RDS — Tìm trạm xe buýt</title>
+<style>
+:root{color-scheme:dark;--paper:#141414;--panel:#202024;--ink:#f5f5f5;--soft:#d2cfd7;--rule:#898591;--link:#b7a9ff;--accent:#ffa35c;--store:#b6d96a;--monitor:#f3a8da}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1392px;margin:auto;padding:28px clamp(16px,4vw,56px)}h1{font:44px/1.08 Georgia,serif;margin:6px 0 12px}h2{font-size:21px}p{margin:0 0 12px}.tag,.edge{font-family:ui-monospace,monospace;font-weight:600;letter-spacing:.04em}.tag{font-size:12px}.small,.tag,.edge,figcaption{color:var(--soft);fill:var(--soft)}figure{margin:0}.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:1280px;height:auto;background:var(--paper)}svg text{fill:var(--ink)}.name{font-size:16px;font-weight:650}.small{font-size:14px}.scope{fill:none;stroke:var(--rule)}.network{stroke:var(--link);stroke-dasharray:6 4}.box{fill:var(--panel);stroke:var(--rule)}.compute{stroke:var(--accent)}.storage{stroke:var(--store)}.observe{stroke:var(--monitor)}.route{fill:none;stroke:var(--link);stroke-width:1.5;marker-end:url(#query)}.edge{font-size:11px;text-anchor:middle}.mask{fill:var(--paper)}figcaption{font-size:14px;margin-top:10px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #625e69;text-align:left;padding:10px;vertical-align:top}th:first-child{min-width:145px}code{overflow-wrap:anywhere}
+:root{--paper:#141414;--panel:#141414;--rule:#aab6c3;--soft:#d7dce3}
+body{font-family:Arial,Helvetica,sans-serif}h1{font:700 30px/1.15 Arial,Helvetica,sans-serif}.tag,.edge{font-family:Arial,Helvetica,sans-serif;letter-spacing:0}.tag{font-weight:700}.edge{font-weight:400}.scope,.box{rx:0;stroke-width:1}.network{stroke:#556d97;stroke-dasharray:none}.az-a{stroke:#667750}.az-b{stroke:#886a89}.az-a-label{fill:#b6d96a}.az-b-label{fill:#ffa5e7}.vpc-label{fill:#85b6fb}.cloud-label{font-weight:400}.route,.route.import,.route.passive{stroke:#e5e5e5;stroke-width:1;marker-end:url(#query)}.route.passive{stroke-dasharray:3 3}.api{stroke:#9673c9}.compute{stroke:#ac6519}.storage{stroke:#649022}.database{stroke:#9770c2}.observe{stroke:#b96da5}.chip-api,.chip-db{fill:#ad7aff}.chip-lambda{fill:#e87b12}.chip-s3{fill:#80a52c}.chip-cw{fill:#f580d6}.chip-cloud{fill:#d1d9e4}.service-icon{fill:none;stroke:#151515;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.actor-icon{stroke:#eee}.compute-header{fill:#3b250e}.aws-mark{fill:#161616;font-size:10px;font-weight:700}
+.route.junction{marker-end:none}
+.diagram-scroll-hint{display:none;color:var(--soft);font-size:14px}
+.scroll:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media (max-width:1391px){.diagram-scroll-hint{display:block}}
+</style>
+</head>
+<body><main>
+<header><p class="tag">MAPPING ON RDS / PHASE 1 · THIẾT KẾ TUẦN 1</p><h1>Kiến trúc tìm trạm xe buýt Multi-AZ</h1><p>Trạm xe buýt tại TP.HCM · KNN, bán kính và polygon</p></header>
+<figure>
+<p class="diagram-scroll-hint">Cuộn ngang để xem toàn bộ sơ đồ.</p>
+<div class="scroll" role="region" aria-label="Sơ đồ kiến trúc AWS" tabindex="0">
+<svg viewBox="0 0 1280 720" role="img" aria-labelledby="mapping-on-rds-architecture-title mapping-on-rds-architecture-desc">
+<title id="mapping-on-rds-architecture-title">Kiến trúc tìm trạm xe buýt Multi-AZ</title>
+<desc id="mapping-on-rds-architecture-desc">API Gateway gọi Lambda tra cứu trạm xe buýt. Lambda import được gọi thủ công, đọc dữ liệu từ S3 qua Gateway Endpoint và ghi vào PostGIS. Hai hàm gắn vào hai subnet ứng dụng và dùng chung DNS endpoint của RDS Multi-AZ, với primary ở AZ A và standby ở AZ B.</desc>
+<defs>
+<marker id="query" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8L2 4Z" fill="#e5e5e5"/></marker>
+<symbol id="icon-user" viewBox="0 0 28 28"><circle cx="14" cy="8" r="5"/><path d="M4 24v-3a10 10 0 0 1 20 0v3z"/></symbol>
+<symbol id="icon-api" viewBox="0 0 28 28"><path d="M10 4H4v20h6m8-20h6v20h-6M11 9l-5 5 5 5m6-10 5 5-5 5m-2-7-2 4"/></symbol>
+<symbol id="icon-lambda" viewBox="0 0 28 28"><path d="M5 4h9l7 16h4v5h-8L9 9H5zm3 10-5 11h6l2-5z"/></symbol>
+<symbol id="icon-s3" viewBox="0 0 28 28"><ellipse cx="14" cy="7" rx="10" ry="4"/><path d="M4 7l2 15c2 4 14 4 16 0l2-15m-10 6 9 6"/><circle cx="14" cy="13" r="1"/></symbol>
+<symbol id="icon-cloudwatch" viewBox="0 0 28 28"><path d="M9 21H7a5 5 0 0 1-1-10 7 7 0 0 1 13-3 5 5 0 0 1 5 7"/><circle cx="17" cy="17" r="5"/><path d="m21 21 4 4"/></symbol>
+<symbol id="icon-rds" viewBox="0 0 28 28"><ellipse cx="14" cy="6" rx="9" ry="4"/><path d="M5 6v16c0 5 18 5 18 0V6M5 14c0 5 18 5 18 0"/></symbol>
+</defs>
+<rect class="scope" x="224" y="32" width="1032" height="616" rx="8"/>
+<rect class="chip-cloud" x="224" y="32" width="26" height="26"/>
+<text class="aws-mark" x="228" y="48">AWS</text>
+<text class="tag cloud-label" x="258" y="49">AWS Cloud / Learner Lab · Region chờ xác nhận</text>
+<rect class="scope network" x="500" y="96" width="732" height="528" rx="8"/>
+<rect class="mask" x="520" y="88" width="317" height="16"/>
+<text class="tag vpc-label" x="528" y="100">VPC 10.20.0.0/16 · KHÔNG CÓ PUBLIC SUBNET</text>
+<rect class="scope az-a" x="524" y="184" width="328" height="376"/>
+<rect class="scope az-b" x="876" y="184" width="332" height="376"/>
+<rect class="mask" x="540" y="176" width="218" height="16"/>
+<rect class="mask" x="892" y="176" width="218" height="16"/>
+<text class="tag az-a-label" x="548" y="188">AZ A · TÊN AWS CHỜ XÁC NHẬN</text>
+<text class="tag az-b-label" x="900" y="188">AZ B · TÊN AWS CHỜ XÁC NHẬN</text>
+
+<path class="route" d="M122 124 H180 Q188 124 188 132 V172 Q188 180 196 180 H264"/>
+<path class="route" d="M356 220 V264"/>
+<path class="route junction" d="M448 298 H482 M448 396 H482 V298"/>
+<path class="route" d="M482 298 V272 H548"/>
+<path class="route" d="M482 272 V152 H1160 V232"/>
+<path class="route import" d="M448 416 H511 V577 H536"/>
+<path class="route import" d="M536 591 H495 V518 H448"/>
+<path class="route" d="M644 312 V424"/>
+<path class="route" d="M1044 312 V360 Q1044 368 1036 368 H752 Q744 368 744 376 V424"/>
+<path class="route passive" d="M828 472 H900"/>
+<path class="route passive" d="M264 298 H250 V608 H264"/>
+<path class="route passive junction" d="M264 396 H250"/>
+
+<rect class="mask" x="202" y="157" width="54" height="16"/><text class="edge" x="229" y="169">HTTPS</text>
+<rect class="mask" x="364" y="240" width="72" height="16"/><text class="edge" x="400" y="252">INVOKE</text>
+<text class="edge" x="472" y="509">S3 GET</text>
+<text class="edge" x="750" y="141">CẢ HAI HÀM GẮN VÀO HAI SUBNET</text>
+<rect class="mask" x="808" y="345" width="176" height="16"/><text class="edge" x="896" y="357">ENDPOINT DNS</text>
+<rect class="mask" x="556" y="365" width="80" height="16"/><text class="edge" x="596" y="377">TLS 5432</text>
+<rect class="mask" x="834" y="449" width="60" height="16"/><text class="edge" x="864" y="461">ĐỒNG BỘ</text>
+
+<g><use class="service-icon actor-icon" href="#icon-user" x="88" y="105" width="40" height="40" aria-hidden="true"/><text class="name" x="108" y="170" text-anchor="middle">Next.js + Leaflet</text><text class="small" x="108" y="194" text-anchor="middle">Chạy local · GeoJSON</text></g>
+<g><rect class="box api" x="264" y="140" width="184" height="80"/><rect class="chip-api" x="264" y="140" width="44" height="44"/><use class="service-icon" href="#icon-api" x="272" y="148" width="28" height="28" aria-hidden="true"/><text class="name" x="320" y="169">API Gateway</text><text class="small" x="280" y="204">HTTP API · CORS</text></g>
+<g>
+  <rect class="box compute" x="264" y="264" width="184" height="68"/>
+  <rect class="compute-header" x="265" y="265" width="182" height="43"/>
+  <rect class="chip-lambda" x="264" y="264" width="44" height="44"/>
+  <use class="service-icon" href="#icon-lambda" x="272" y="272" width="28" height="28" aria-hidden="true"/>
+  <text class="name" x="320" y="293">Lambda tra cứu</text>
+  <text class="small" x="280" y="323">GeoJSON · DB chỉ đọc</text>
+</g>
+<g>
+  <rect class="box compute" x="264" y="362" width="184" height="68"/>
+  <rect class="compute-header" x="265" y="363" width="182" height="43"/>
+  <rect class="chip-lambda" x="264" y="362" width="44" height="44"/>
+  <use class="service-icon" href="#icon-lambda" x="272" y="370" width="28" height="28" aria-hidden="true"/>
+  <text class="name" x="320" y="391">Lambda import</text>
+  <text class="small" x="280" y="421">Gọi thủ công · ghi theo lô</text>
+</g>
+<g><rect class="box storage" x="264" y="484" width="184" height="66"/><rect class="chip-s3" x="264" y="484" width="44" height="44"/><use class="service-icon" href="#icon-s3" x="272" y="492" width="28" height="28" aria-hidden="true"/><text class="name" x="320" y="513">Amazon S3</text><text class="small" x="280" y="542">Dữ liệu trạm đã lọc</text></g>
+<g><rect class="box observe" x="264" y="576" width="184" height="60"/><rect class="chip-cw" x="264" y="576" width="44" height="44"/><use class="service-icon" href="#icon-cloudwatch" x="272" y="584" width="28" height="28" aria-hidden="true"/><text class="name" x="320" y="601">CloudWatch</text><text class="small" x="320" y="622">Logs · metrics</text></g>
+<g><rect class="box" x="548" y="232" width="280" height="80" rx="6"/><text class="name" x="564" y="261">app-a · 10.20.10.0/24</text><text class="small" x="564" y="286">Lambda ENI · route tới S3 Gateway</text></g>
+<g><rect class="box" x="900" y="232" width="284" height="80" rx="6"/><text class="name" x="916" y="261">app-b · 10.20.20.0/24</text><text class="small" x="916" y="286">Lambda ENI · route tới S3 Gateway</text></g>
+<g><rect class="box database" x="548" y="424" width="280" height="96"/><rect class="chip-db" x="548" y="424" width="44" height="44"/><use class="service-icon" href="#icon-rds" x="556" y="432" width="28" height="28" aria-hidden="true"/><text class="name" x="604" y="451">RDS primary</text><text class="tag" x="604" y="469">DB-A · 10.20.110.0/24</text><text class="small" x="564" y="499">PostgreSQL 16 · PostGIS 3.x · đọc/ghi</text></g>
+<g><rect class="box database" x="900" y="424" width="284" height="96"/><rect class="chip-db" x="900" y="424" width="44" height="44"/><use class="service-icon" href="#icon-rds" x="908" y="432" width="28" height="28" aria-hidden="true"/><text class="name" x="956" y="451">RDS standby</text><text class="tag" x="956" y="469">DB-B · 10.20.120.0/24</text><text class="small" x="916" y="499">Tự động failover · không phục vụ đọc</text></g>
+<g>
+  <rect class="box storage" x="536" y="568" width="180" height="32"/>
+  <text class="small" x="626" y="589" text-anchor="middle">S3 Gateway Endpoint</text>
+</g>
+<text class="small" x="736" y="580">DB subnet group: db-a + db-b · RDS private</text>
+<text class="small" x="736" y="599">TLS 5432 chỉ từ SG của hai Lambda</text>
+<text class="small" x="536" y="618">Một DNS endpoint cho cả hai AZ. Sau failover, DNS trỏ sang primary mới.</text>
+<line class="route" x1="24" y1="684" x2="60" y2="684"/><text class="small" x="72" y="689">Tra cứu / nạp dữ liệu</text>
+<line class="route passive" x1="320" y1="684" x2="356" y2="684"/><text class="small" x="368" y="689">Giám sát / đồng bộ</text>
+</svg></div>
+<figcaption>Sơ đồ mô tả thiết kế mục tiêu. Vị trí primary và standby minh họa trạng thái trước failover. Cả hai subnet ứng dụng truy cập RDS qua cùng một DNS endpoint.</figcaption>
+</figure>
+<section aria-labelledby="config"><h2 id="config">Cấu hình dự kiến theo dịch vụ</h2><div class="scroll"><table>
+<thead><tr><th>Thành phần</th><th>Cấu hình</th></tr></thead><tbody>
+<tr><th scope="row">API Gateway</th><td>Regional HTTP API public qua HTTPS, không yêu cầu đăng nhập. <code>GET /bus-stops/nearest</code>, <code>GET /bus-stops/radius</code> và <code>POST /bus-stops/polygon</code> gọi Lambda tra cứu. CORS cho phép đúng origin local của frontend, ví dụ <code>http://localhost:3000</code>, cùng <code>GET</code>, <code>POST</code> và header <code>Content-Type</code>. Giới hạn tần suất ở API và kiểm tra đầu vào ở Lambda.</td></tr>
+<tr><th scope="row">Lambda tra cứu</th><td>Python 3.12, 512 MB, timeout 10 giây. Gắn <code>app-a</code> và <code>app-b</code>, kết nối bằng tài khoản DB chỉ đọc và trả GeoJSON.</td></tr>
+<tr><th scope="row">Lambda import</th><td>Python 3.12, gọi thủ công. Gắn <code>app-a</code> và <code>app-b</code>, đọc dữ liệu trạm xe buýt đã lọc qua S3 Gateway Endpoint và ghi theo lô bằng tài khoản DB riêng. Chốt bộ nhớ và timeout sau lần thử import.</td></tr>
+<tr><th scope="row">RDS</th><td>Multi-AZ DB instance deployment (không phải DB cluster), PostgreSQL 16 + PostGIS 3.x; mục tiêu <code>db.t4g.micro</code>, 20 GiB gp3, mã hóa lưu trữ. Phiên bản và instance class phụ thuộc hỗ trợ theo region và Learner Lab.</td></tr>
+<tr><th scope="row">S3</th><td>Bucket riêng tư, Block Public Access, SSE-S3; <code>raw/</code> cho OSM và <code>prepared/</code> cho dữ liệu trạm xe buýt đã lọc. Gắn S3 Gateway Endpoint vào route tables của hai subnet ứng dụng; giới hạn quyền đọc vào prefix cần thiết.</td></tr>
+<tr><th scope="row">IAM / giám sát</th><td>Kiểm tra khả năng dùng LabRole, quyền tạo ENI, đọc S3 và ghi logs. CloudWatch theo dõi lỗi/thời lượng Lambda, lỗi HTTP API và chỉ số RDS; log retention dự kiến 7 ngày.</td></tr>
+</tbody></table></div></section>
+</main></body></html>
